@@ -108,24 +108,24 @@ Semua path di tabel berikut relatif terhadap `/v1`.
 | POST | `/auth/refresh-token` | Refresh token | Buat access token baru |
 | POST | `/businesses/register` | Owner | Daftarkan bisnis |
 | PATCH | `/businesses/current` | Owner | Ubah nama dan lokasi bisnis |
-| GET | `/businesses/:business_id/products/schema` | Login | Ambil skema kolom produk |
+| GET | `/businesses/:business_id/products/schema` | OWNER, KARYAWAN | Ambil skema kolom produk |
 | POST | `/businesses/:business_id/products/schema` | Owner | Tambah definisi kolom kustom |
 | PUT | `/businesses/:business_id/products/schema` | Owner | Ganti definisi kolom kustom |
-| GET | `/businesses/:business_id/products` | Login | Daftar produk |
-| POST | `/businesses/:business_id/products` | Owner | Tambah produk |
-| PUT | `/businesses/:business_id/products/:product_id` | Owner | Ubah produk |
+| GET | `/businesses/:business_id/products` | OWNER, KARYAWAN | Daftar produk |
+| POST | `/businesses/:business_id/products` | OWNER, KARYAWAN | Tambah produk |
+| PUT | `/businesses/:business_id/products/:product_id` | OWNER, KARYAWAN | Ubah produk |
 | DELETE | `/businesses/:business_id/products/:product_id` | Owner | Hapus produk |
 | GET | `/employees` | Owner | Daftar karyawan |
 | POST | `/employees` | Owner | Tambah karyawan |
 | PUT | `/employees/:employee_id` | Owner | Ubah karyawan |
 | DELETE | `/employees/:employee_id` | Owner | Hapus karyawan |
-| GET | `/dashboard/summary?date=YYYY-MM-DD` | Login | Ringkasan dashboard |
-| POST | `/transactions` | Login | Catat transaksi checkout |
-| GET | `/transactions?date=YYYY-MM-DD&page=1&limit=20` | Login | Laporan dan riwayat transaksi |
-| GET | `/transactions/:transaction_id` | Login | Detail transaksi |
+| GET | `/dashboard/summary?date=YYYY-MM-DD` | OWNER, KARYAWAN | Ringkasan dashboard |
+| POST | `/transactions` | KARYAWAN | Catat transaksi checkout |
+| GET | `/transactions?date=YYYY-MM-DD&page=1&limit=20` | OWNER, KARYAWAN | Laporan dan riwayat transaksi |
+| GET | `/transactions/:transaction_id` | KARYAWAN | Detail transaksi |
 | GET | `/transactions/export?date=YYYY-MM-DD&format=csv` | Owner | Unduh laporan CSV atau PDF |
 | PATCH | `/profile` | Owner | Ubah nama, email, dan telepon |
-| PATCH | `/profile/password` | Owner/Karyawan | Ubah password akun |
+| PATCH | `/profile/password` | OWNER | Ubah password akun |
 
 ## Contoh request penting
 
@@ -238,3 +238,59 @@ npm test -- --runInBand test/transactions.test.js
 ```
 
 Test endpoint menggunakan Jest dan Supertest.
+
+## Panduan integrasi frontend per endpoint
+
+### Header untuk request terproteksi
+
+Kirim header Authorization untuk semua endpoint terproteksi selain `POST /auth/refresh-token`, yang menggunakan refresh cookie saja. Health check, register owner, dan login juga tidak memakai Authorization. Contoh endpoint terproteksi dengan `curl`:
+
+```bash
+curl -X GET "http://localhost:3000/v1/employees" \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -H "Cookie: refresh_token=$REFRESH_TOKEN" \
+  -H "Accept: application/json"
+```
+
+Untuk request dengan JSON body, tambahkan `Content-Type: application/json` dan kirim body menggunakan `JSON.stringify(payload)` di frontend. Browser perlu `credentials: "include"` agar refresh cookie ikut terkirim. Refresh cookie hanya untuk memperbarui access token, sedangkan access token tetap dikirim di header Bearer.
+
+### Referensi request endpoint
+
+Semua path pada daftar berikut dimulai dengan `/v1`. Contoh response sukses memakai bentuk yang diterima frontend; field error selalu berupa JSON.
+
+| Endpoint | Request frontend | Response sukses |
+|---|---|---|
+| `GET /health` | Tanpa header auth atau body | `200 { status, message }` |
+| `POST /auth/register/owner` | JSON: `full_name: string`, `email: string`, `phone_number: string`, `password: string` | `201`, `data` berisi `user_id`, nama, email, role |
+| `POST /auth/login` | JSON: `email: string`, `password: string`, `role: "OWNER" \| "KARYAWAN"` | `200`, simpan `data.access_token`; browser menerima cookie refresh |
+| `POST /auth/refresh-token` | Kirim refresh cookie; tanpa body | `200`, ganti access token dengan `data.access_token` |
+| `POST /businesses/register` | OWNER; JSON `business_name: string`, `location: string`, `category: string` (`MAKANAN_CAFFE`/`FARMASI`/`TOKO`/`PAKAIAN`) | `201`, `data.business_id` dan detail bisnis |
+| `PATCH /businesses/current` | OWNER; JSON `business_name: string`, `location: string` | `200`, data bisnis yang diperbarui |
+| `GET /businesses/{business_id}/products/schema` | OWNER/KARYAWAN; path `business_id: string` | `200`, `data.core_fields` dan `data.custom_fields` |
+| `POST /businesses/{business_id}/products/schema` | OWNER; path `business_id: string`; JSON `custom_fields: Array<{ key: string, label: string, type: "string" \| "number" \| "integer" \| "boolean" \| "date", required: boolean }>` | `200`, daftar field tersimpan |
+| `PUT /businesses/{business_id}/products/schema` | OWNER; path `business_id: string`; body sama dengan POST schema | `200`, daftar field terbaru |
+| `GET /businesses/{business_id}/products` | OWNER/KARYAWAN; path `business_id: string`; query opsional `search: string`, `page: integer`, `limit: integer`, `stock_status: "ALL" \| "AVAILABLE" \| "LOW_STOCK" \| "OUT_OF_STOCK"` | `200`, `data` dan `meta` pagination |
+| `POST /businesses/{business_id}/products` | OWNER/KARYAWAN; path `business_id: string`; JSON `product_code: string`, `name: string`, `stock: integer`, `price: number`, `custom_attributes: object` | `201`, produk yang dibuat |
+| `PUT /businesses/{business_id}/products/{product_id}` | OWNER/KARYAWAN; path `business_id: string`, `product_id: string`; JSON field produk seperti POST (`product_code: string`, `name: string`, `stock: integer`, `price: number`, `custom_attributes: object`) | `200`, produk yang diperbarui |
+| `DELETE /businesses/{business_id}/products/{product_id}` | OWNER; path `business_id: string`, `product_id: string` | `200`, pesan sukses |
+| `GET /employees` | OWNER; tanpa body atau query | `200`, `data` array karyawan |
+| `POST /employees` | OWNER; JSON `full_name: string`, `id_employees: string`, `phone_number: string`, `password: string` | `201`, data karyawan tanpa password |
+| `PUT /employees/{employee_id}` | OWNER; path `employee_id: string`; JSON `full_name: string`, `phone_number: string`, `password: string` | `200`, data karyawan yang diperbarui |
+| `DELETE /employees/{employee_id}` | OWNER; path `employee_id: string` | `200`, pesan sukses |
+| `GET /dashboard/summary?date=YYYY-MM-DD` | OWNER/KARYAWAN; query `date: string` dengan format `YYYY-MM-DD` | `200`, tanggal, `total_transactions`, `total_revenue` |
+| `POST /transactions` | KARYAWAN; JSON `items: Array<{ product_id: string, quantity: integer }>`, `payment_method: string` | `201`, ID/kode transaksi, total, waktu |
+| `GET /transactions?date=YYYY-MM-DD&page=1&limit=20` | OWNER/KARYAWAN; query opsional `date: string` (`YYYY-MM-DD`), `page: integer`, `limit: integer` | `200`, `summary` dan array `data` |
+| `GET /transactions/{transaction_id}` | KARYAWAN; path `transaction_id: string` | `200`, data transaksi, kasir, serta item |
+| `GET /transactions/export?date=YYYY-MM-DD&format=csv` | OWNER; query `date: string` (`YYYY-MM-DD`), `format: "csv" \| "pdf"` | `200`, file attachment; baca nama dari `Content-Disposition` |
+| `PATCH /profile` | OWNER; JSON `full_name: string`, `email: string`, `phone_number: string` | `200`, profil akun terbaru |
+| `PATCH /profile/password` | OWNER; JSON `current_password: string`, `new_password: string` (minimal 8 karakter) | `200`, pesan sukses |
+
+### Pola pemanggilan dari frontend
+
+1. Daftarkan owner lalu login untuk memperoleh access token dan refresh cookie.
+2. Pada setiap request terlindungi, lampirkan access token sebagai `Authorization: Bearer ...` dan sertakan cookie.
+3. Periksa status HTTP sebelum membaca response sukses. Untuk error, baca JSON `code`, `message`, dan bila ada `errors` untuk ditampilkan di form.
+4. Bila menerima `401`, panggil refresh-token menggunakan cookie. Jika refresh gagal, arahkan pengguna login kembali. Bila menerima `403`, tampilkan pesan akses ditolak dan jangan mengulang request dengan role yang sama.
+5. Saat export, gunakan `response.blob()` alih-alih `response.json()`.
+
+> Catatan integrasi: CORS credentials belum dikonfigurasi di backend. Jika frontend memakai origin berbeda dari API, backend perlu mengizinkan origin frontend dan credential sebelum browser dapat mengirim refresh cookie.

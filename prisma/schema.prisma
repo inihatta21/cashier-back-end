@@ -1,0 +1,146 @@
+// use prisma-8
+
+enum BusinessCategory {
+  MAKANAN_CAFFE
+  FARMASI
+  TOKO
+  PAKAIAN
+}
+
+enum CustomFieldType {
+  STRING
+  NUMBER
+  INTEGER
+  BOOLEAN
+  DATE
+}
+
+model UserOwner {
+  id           String  @id @onCreate(uuid())
+  employeeCode String  @map("employee_code")
+  fullName     String  @map("full_name")
+  email        String  @unique
+  phoneNumber  String  @map("phone_number")
+  password     String
+  googleId     String? @map("google_id")
+  avatarUrl    String? @map("avatar_url")
+
+  business       Business?
+  employees      UserEmployee[]
+  transactions   Transaction[]
+  supportTickets SupportTicket[]
+
+  @@map("user_owners")
+}
+
+model UserEmployee {
+  id          String  @id @onCreate(uuid())
+  ownerId     String  @map("owner_id")
+  businessId  String  @map("business_id")
+  idEmployees String  @map("id_employees")
+  fullName    String  @map("full_name")
+  phoneNumber String  @map("phone_number")
+  password    String
+  avatarUrl   String? @map("avatar_url")
+
+  owner          UserOwner       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  business       Business        @relation(fields: [businessId], references: [id])
+  transactions   Transaction[]
+  supportTickets SupportTicket[]
+
+  @@map("user_employees")
+}
+
+model Business {
+  id           String           @id @onCreate(uuid())
+  ownerId      String           @unique @map("owner_id")
+  businessName String           @map("business_name")
+  location     String
+  category     BusinessCategory
+
+  owner               UserOwner            @relation(fields: [ownerId], references: [id])
+  employees           UserEmployee[]
+  productCustomFields ProductCustomField[]
+  products            Product[]
+  transactions        Transaction[]
+  supportTickets      SupportTicket[]
+
+  @@map("businesses")
+}
+
+model SupportTicket {
+  id         String  @id @onCreate(uuid())
+  ownerId    String? @map("owner_id")
+  employeeId String? @map("employee_id")
+  businessId String? @map("business_id")
+  subject    String
+  message    String
+
+  owner    UserOwner?    @relation(fields: [ownerId], references: [id])
+  employee UserEmployee? @relation(fields: [employeeId], references: [id])
+  business Business?     @relation(fields: [businessId], references: [id])
+
+  @@map("support_tickets")
+}
+
+model ProductCustomField {
+  id         String          @id @onCreate(uuid())
+  businessId String          @map("business_id")
+  fieldKey   String          @map("field_key")
+  label      String
+  fieldType  CustomFieldType @map("field_type")
+  isRequired Boolean         @map("is_required")
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@map("product_custom_fields")
+}
+
+model Product {
+  id               String  @id @onCreate(uuid())
+  businessId       String  @map("business_id")
+  productCode      String  @map("product_code")
+  name             String
+  stock            Int
+  price            Int
+  customAttributes Json?   @map("custom_attributes")
+  isActive         Boolean @map("is_active")
+
+  business         Business          @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  transactionItems TransactionItem[]
+
+  @@map("products")
+}
+
+model Transaction {
+  id                String   @id @onCreate(uuid())
+  businessId        String   @map("business_id")
+  OwnerId    String  @map("owner_id")
+  EmployeeId String  @map("employee_id")
+  transactionCode   String   @map("transaction_code")
+  paymentMethod     String   @map("payment_method")
+  totalAmount       Int      @map("total_amount")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  business        Business          @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  cashierOwner    UserOwner        @relation(fields: [OwnerId], references: [id])
+  cashierEmployee UserEmployee   @relation(fields: [EmployeeId], references: [id])
+  items           TransactionItem[]
+
+  @@map("transactions")
+}
+
+model TransactionItem {
+  id            String @id @onCreate(uuid())
+  transactionId String @map("transaction_id")
+  productId     String @map("product_id")
+  productName   String @map("product_name")
+  unitPrice     Int    @map("unit_price")
+  quantity      Int
+  subtotal      Int
+
+  transaction Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  product     Product     @relation(fields: [productId], references: [id])
+
+  @@map("transaction_items")
+}

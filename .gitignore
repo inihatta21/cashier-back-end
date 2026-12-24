@@ -1,0 +1,37 @@
+node_modules/
+dist/
+.env
+
+# Project documentation and internal planning files
+dokumen/
+
+# Local agent and cloud configuration
+.agents/
+.aws/
+.codex/
+.ssh/
+
+# Environment files (keep the template tracked)
+.env.*
+!.env.example
+
+# Credentials, private keys, and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.jks
+*.keystore
+credentials.json
+service-account*.json
+*-credentials.json
+
+# Logs and local-only data
+*.log
+logs/
+coverage/
+*.sqlite
+*.sqlite3
+*.db

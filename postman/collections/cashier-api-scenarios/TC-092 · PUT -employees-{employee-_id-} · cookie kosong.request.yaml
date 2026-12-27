@@ -1,0 +1,27 @@
+$kind: http-request
+name: TC-092 · PUT /employees/\{employee\_id\} · cookie kosong
+url: "{{base_url}}/employees/{{employee_id}}"
+method: PUT
+settings:
+  disableCookies: true
+headers:
+  Content-Type: application/json
+  X-Test-Auth: Bearer valid tanpa cookie refresh\_token
+  X-Test-Role: OWNER
+  X-Test-Skip: "false"
+  X-Test-Needs-Other: "false"
+body:
+  type: json
+  content: |-
+    {
+      "full_name": "Alexis Pratama",
+      "phone_number": "085784523833",
+      "password": "{{password}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |
+      pm.test("TC-092 HTTP 401",()=>pm.response.to.have.status(401));
+      if((pm.response.headers.get("Content-Type")||"").includes("application/json"))pm.test("response envelope",()=>pm.expect(pm.response.json().status).to.eql("error"));
+    language: text/javascript
+order: 92000

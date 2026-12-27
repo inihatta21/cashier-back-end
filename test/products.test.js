@@ -34,7 +34,7 @@ describe("GET /v1/businesses/:business_id/products", () => {
             .set("Cookie", ["refresh_token=signed-token"]);
 
         expect(response.status).toBe(401);
-        expect(response.body.code).toBe("UNAUTHORIZED");
+        expect(response.body.code).toBe("UNAUTHENTICATED");
     });
 
     it("returns 400 when stock_status query param is invalid", async () => {
@@ -180,7 +180,7 @@ describe("POST /v1/businesses/:business_id/products", () => {
             .send(validProduct);
 
         expect(response.status).toBe(401);
-        expect(response.body.code).toBe("UNAUTHORIZED");
+        expect(response.body.code).toBe("UNAUTHENTICATED");
     });
 
     it("returns 403 when user is not OWNER", async () => {
@@ -300,7 +300,7 @@ describe("PUT /v1/businesses/:business_id/products/:product_id", () => {
             .send(validProduct);
 
         expect(response.status).toBe(401);
-        expect(response.body.code).toBe("UNAUTHORIZED");
+        expect(response.body.code).toBe("UNAUTHENTICATED");
     });
 
     it("returns 403 when user is not OWNER", async () => {
@@ -423,7 +423,7 @@ describe("DELETE /v1/businesses/:business_id/products/:product_id", () => {
             .set("Cookie", ["refresh_token=signed-token"]);
 
         expect(response.status).toBe(401);
-        expect(response.body.code).toBe("UNAUTHORIZED");
+        expect(response.body.code).toBe("UNAUTHENTICATED");
     });
 
     it("returns 403 when user is not OWNER", async () => {

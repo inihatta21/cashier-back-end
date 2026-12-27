@@ -1,0 +1,633 @@
+kind: postman-cli-collection-run-summary
+schemaVersion: 1
+runId: fe033f2a-d60a-435d-a018-fe3a058bf23a
+state: failed
+generatedAt: '2026-12-27T09:45:40.018Z'
+files:
+  summary: ca-hier-api-scenarios-2026-12-27-17-44-49.collection-run-summary.yaml
+  executions: ca-hier-api-scenarios-2026-12-27-17-44-49.collection-run-executions.yaml
+meta:
+  collection:
+    id: cf9e6de7-5b32-4d68-8e8a-6d63f568d7b2
+    name: CA$HIER API Scenarios
+    description: null
+  environment:
+    id: c6fb79de-dff2-4d63-9314-da2f1f018525
+    name: null
+  started: '2026-12-27T09:44:49.722Z'
+  completed: '2026-12-27T09:45:40.018Z'
+  durationMs: 50296
+environment:
+  cli:
+    version: 1.104.0
+    userAgent: Postman CLI/1.104.0
+    agent: codex
+  system:
+    os:
+      type: Linux
+      platform: linux
+      arch: x64
+      release: 7.0.0-42-generic
+    hardware:
+      cpus: 4
+      totalMemory: 8051175424
+  isCI: false
+  ci: null
+  git:
+    branch: master
+    commit: 0d46bfece549b1a35d943330b2b1e762bbf27508
+    commitShort: 0d46bfe
+    remoteUrl: https://github.com/inihatta21/cashier-back-end.git
+    dirty: true
+stats:
+  iterations:
+    executed: 1
+    errors: 0
+  executedRequests:
+    executed: 132
+    errors: 0
+  prerequestScripts:
+    executed: 132
+    errors: 0
+  postresponseScripts:
+    executed: 122
+    errors: 0
+  tests:
+    executed: 297
+    failed: 40
+  timeStats:
+    responseAverage: 10.501293614754077
+    responseMin: 1.3226980000035837
+    responseMax: 157.03715799999918
+    responseStandardDeviation: 24.765138636449986
+transfers:
+  responseTotal: 23280
+failures:
+  - at: assertion:0 in test-script
+    source:
+      name: TC-006 · Daftarkan bisnis MAKANAN\_CAFFE
+      id: 31b84a77b13585de89fc92e7
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected response to have status code 201 but got 422
+      test: TC-006 HTTP 201
+      stack: null
+  - at: assertion:1 in test-script
+    source:
+      name: TC-006 · Daftarkan bisnis MAKANAN\_CAFFE
+      id: 31b84a77b13585de89fc92e7
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected 'error' to deeply equal 'success'
+      test: response envelope
+      stack: null
+  - at: assertion:0 in test-script
+    source:
+      name: TC-007 · Daftarkan bisnis FARMASI
+      id: 5303d0e4d8e580401cc7ce97
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected response to have status code 201 but got 422
+      test: TC-007 HTTP 201
+      stack: null
+  - at: assertion:1 in test-script
+    source:
+      name: TC-007 · Daftarkan bisnis FARMASI
+      id: 5303d0e4d8e580401cc7ce97
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected 'error' to deeply equal 'success'
+      test: response envelope
+      stack: null
+  - at: assertion:0 in test-script
+    source:
+      name: TC-008 · Daftarkan bisnis TOKO
+      id: 3206275b16f73c0ee2f0a247
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected response to have status code 201 but got 422
+      test: TC-008 HTTP 201
+      stack: null
+  - at: assertion:1 in test-script
+    source:
+      name: TC-008 · Daftarkan bisnis TOKO
+      id: 3206275b16f73c0ee2f0a247
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected 'error' to deeply equal 'success'
+      test: response envelope
+      stack: null
+  - at: assertion:0 in test-script
+    source:
+      name: TC-009 · Daftarkan bisnis PAKAIAN
+      id: c68caf6ae145f55fa6ba34aa
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected response to have status code 201 but got 422
+      test: TC-009 HTTP 201
+      stack: null
+  - at: assertion:1 in test-script
+    source:
+      name: TC-009 · Daftarkan bisnis PAKAIAN
+      id: c68caf6ae145f55fa6ba34aa
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected 'error' to deeply equal 'success'
+      test: response envelope
+      stack: null
+  - at: assertion:0 in test-script
+    source:
+      name: TC-012 · Cegah pendaftaran bisnis kedua
+      id: 5203a4796cfbfefe9cf82a85
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected response to have status code 409 but got 422
+      test: TC-012 HTTP 409
+      stack: null
+  - at: assertion:2 in test-script
+    source:
+      name: TC-012 · Cegah pendaftaran bisnis kedua
+      id: 5203a4796cfbfefe9cf82a85
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected 'VALIDATION_ERROR' to deeply equal 'BUSINESS_ALREADY_EXISTS'
+      test: response code BUSINESS_ALREADY_EXISTS
+      stack: null
+  - at: assertion:0 in test-script
+    source:
+      name: TC-019 · Tolak login karyawan melalui menu owner
+      id: 33a738461cd401b19774bac0
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected response to have status code 403 but got 401
+      test: TC-019 HTTP 403
+      stack: null
+  - at: assertion:2 in test-script
+    source:
+      name: TC-019 · Tolak login karyawan melalui menu owner
+      id: 33a738461cd401b19774bac0
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected 'INVALID_CREDENTIALS' to deeply equal 'ROLE_MISMATCH'
+      test: response code ROLE_MISMATCH
+      stack: null
+  - at: assertion:0 in test-script
+    source:
+      name: TC-030 · Tolak sesi dengan role tidak sesuai
+      id: 3ed2b6e58b21ca372151b25c
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected response to have status code 401 but got 403
+      test: TC-030 HTTP 401
+      stack: null
+  - at: assertion:2 in test-script
+    source:
+      name: TC-030 · Tolak sesi dengan role tidak sesuai
+      id: 3ed2b6e58b21ca372151b25c
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected 'FORBIDDEN_ACCESS' to deeply equal 'UNAUTHENTICATED'
+      test: response code UNAUTHENTICATED
+      stack: null
+  - at: assertion:0 in test-script
+    source:
+      name: TC-031 · Tolak sesi dengan user\_id kosong
+      id: 2749165d2678123265adf9f8
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected response to have status code 401 but got 404
+      test: TC-031 HTTP 401
+      stack: null
+  - at: assertion:2 in test-script
+    source:
+      name: TC-031 · Tolak sesi dengan user\_id kosong
+      id: 2749165d2678123265adf9f8
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected 'NOT_FOUND' to deeply equal 'UNAUTHENTICATED'
+      test: response code UNAUTHENTICATED
+      stack: null
+  - at: assertion:0 in test-script
+    source:
+      name: TC-032 · Tolak sesi dengan user\_id tidak sesuai
+      id: 9b6ef004331dce9d5d20238b
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected response to have status code 401 but got 404
+      test: TC-032 HTTP 401
+      stack: null
+  - at: assertion:2 in test-script
+    source:
+      name: TC-032 · Tolak sesi dengan user\_id tidak sesuai
+      id: 9b6ef004331dce9d5d20238b
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected 'NOT_FOUND' to deeply equal 'UNAUTHENTICATED'
+      test: response code UNAUTHENTICATED
+      stack: null
+  - at: assertion:2 in test-script
+    source:
+      name: TC-033 · GET /dashboard/summary · token kedaluwarsa
+      id: 5da2be2ea46e21f74cb08c74
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected 'UNAUTHORIZED' to deeply equal 'UNAUTHENTICATED'
+      test: response code UNAUTHENTICATED
+      stack: null
+  - at: assertion:2 in test-script
+    source:
+      name: TC-034 · GET /dashboard/summary · cookie kosong
+      id: b3b0c0a4dd11e05f1758c354
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected 'UNAUTHORIZED' to deeply equal 'UNAUTHENTICATED'
+      test: response code UNAUTHENTICATED
+      stack: null
+  - at: assertion:0 in test-script
+    source:
+      name: TC-036 · Baca skema bisnis yang tidak ada
+      id: 4a0bef62bd9b466d67fd3a77
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected response to have status code 404 but got 403
+      test: TC-036 HTTP 404
+      stack: null
+  - at: assertion:2 in test-script
+    source:
+      name: TC-036 · Baca skema bisnis yang tidak ada
+      id: 4a0bef62bd9b466d67fd3a77
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected 'BUSINESS_ACCESS_DENIED' to deeply equal 'BUSINESS_NOT_FOUND'
+      test: response code BUSINESS_NOT_FOUND
+      stack: null
+  - at: assertion:2 in test-script
+    source:
+      name: TC-038 · GET /businesses/\{business\_id\}/products/schema · token kedaluwarsa
+      id: f7b0fbfd5fdbb1a1bbb47945
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected 'UNAUTHORIZED' to deeply equal 'UNAUTHENTICATED'
+      test: response code UNAUTHENTICATED
+      stack: null
+  - at: assertion:2 in test-script
+    source:
+      name: TC-039 · GET /businesses/\{business\_id\}/products/schema · cookie kosong
+      id: dbc9166b242355e7facb561e
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected 'UNAUTHORIZED' to deeply equal 'UNAUTHENTICATED'
+      test: response code UNAUTHENTICATED
+      stack: null
+  - at: assertion:0 in test-script
+    source:
+      name: TC-053 · Baca daftar produk bisnis yang tidak ada
+      id: 5e463883971213756b89ef47
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected response to have status code 404 but got 403
+      test: TC-053 HTTP 404
+      stack: null
+  - at: assertion:2 in test-script
+    source:
+      name: TC-053 · Baca daftar produk bisnis yang tidak ada
+      id: 5e463883971213756b89ef47
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected 'BUSINESS_ACCESS_DENIED' to deeply equal 'BUSINESS_NOT_FOUND'
+      test: response code BUSINESS_NOT_FOUND
+      stack: null
+  - at: assertion:0 in test-script
+    source:
+      name: TC-064 · Tolak nilai custom\_attributes.expired\_date yang tidak valid
+      id: 746ab11dd00a68f6ecc94a12
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected response to have status code 422 but got 201
+      test: TC-064 HTTP 422
+      stack: null
+  - at: assertion:1 in test-script
+    source:
+      name: TC-064 · Tolak nilai custom\_attributes.expired\_date yang tidak valid
+      id: 746ab11dd00a68f6ecc94a12
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected 'success' to deeply equal 'error'
+      test: response envelope
+      stack: null
+  - at: assertion:2 in test-script
+    source:
+      name: TC-064 · Tolak nilai custom\_attributes.expired\_date yang tidak valid
+      id: 746ab11dd00a68f6ecc94a12
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected undefined to deeply equal 'VALIDATION_ERROR'
+      test: response code VALIDATION_ERROR
+      stack: null
+  - at: assertion:0 in test-script
+    source:
+      name: TC-109 · Cocokkan detail dengan transaksi kasir
+      id: 4cf1447c29438f8fcc24f35f
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected response to have status code 200 but got 403
+      test: TC-109 HTTP 200
+      stack: null
+  - at: assertion:1 in test-script
+    source:
+      name: TC-109 · Cocokkan detail dengan transaksi kasir
+      id: 4cf1447c29438f8fcc24f35f
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected 'error' to deeply equal 'success'
+      test: response envelope
+      stack: null
+  - at: assertion:0 in test-script
+    source:
+      name: TC-110 · Cari transaksi yang tidak ada
+      id: 8161b0f362ddcd276091a2ca
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected response to have status code 404 but got 403
+      test: TC-110 HTTP 404
+      stack: null
+  - at: assertion:2 in test-script
+    source:
+      name: TC-110 · Cari transaksi yang tidak ada
+      id: 8161b0f362ddcd276091a2ca
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected 'FORBIDDEN_ACCESS' to deeply equal 'TRANSACTION_NOT_FOUND'
+      test: response code TRANSACTION_NOT_FOUND
+      stack: null
+  - at: assertion:0 in test-script
+    source:
+      name: TC-128 · Buat tiket bantuan
+      id: afb328792f1c44bb261a5201
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected response to have status code 201 but got 404
+      test: TC-128 HTTP 201
+      stack: null
+  - at: assertion:0 in test-script
+    source:
+      name: TC-129 · Tolak tiket tanpa subjek dan isi
+      id: afcedf14d114621c1983142e
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected response to have status code 422 but got 404
+      test: TC-129 HTTP 422
+      stack: null
+  - at: assertion:1 in test-script
+    source:
+      name: TC-129 · Tolak tiket tanpa subjek dan isi
+      id: afcedf14d114621c1983142e
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: JSONError
+      message: |-
+        Unexpected token '<' at 1:1
+        <!DOCTYPE html>
+        ^
+      test: response code VALIDATION_ERROR
+      stack: null
+  - at: assertion:0 in test-script
+    source:
+      name: TC-130 · Tangani kegagalan pengiriman email
+      id: dd3f0246a74760558aa24f39
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected response to have status code 500 but got 404
+      test: TC-130 HTTP 500
+      stack: null
+  - at: assertion:1 in test-script
+    source:
+      name: TC-130 · Tangani kegagalan pengiriman email
+      id: dd3f0246a74760558aa24f39
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: JSONError
+      message: |-
+        Unexpected token '<' at 1:1
+        <!DOCTYPE html>
+        ^
+      test: response code MAIL_DELIVERY_FAILED
+      stack: null
+  - at: assertion:0 in test-script
+    source:
+      name: TC-131 · POST /support/tickets · token kedaluwarsa
+      id: 310f730b9f35cb715b1b0620
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected response to have status code 401 but got 404
+      test: TC-131 HTTP 401
+      stack: null
+  - at: assertion:0 in test-script
+    source:
+      name: TC-132 · POST /support/tickets · cookie kosong
+      id: 0b0317ac85c9e83b46249abf
+    cursor:
+      ref: null
+      iteration: null
+      position: null
+      scriptId: null
+    error:
+      name: AssertionError
+      message: expected response to have status code 401 but got 404
+      test: TC-132 HTTP 401
+      stack: null
+executionsRecorded: 132
+simulation: null

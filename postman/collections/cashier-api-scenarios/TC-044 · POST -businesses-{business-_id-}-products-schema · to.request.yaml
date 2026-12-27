@@ -1,0 +1,38 @@
+$kind: http-request
+name: TC-044 · POST /businesses/\{business\_id\}/products/schema · token kedaluwarsa
+url: "{{base_url}}/businesses/{{business_id}}/products/schema"
+method: POST
+settings:
+  disableCookies: true
+headers:
+  Content-Type: application/json
+  X-Test-Auth: Bearer kedaluwarsa + cookie valid
+  X-Test-Role: OWNER
+  X-Test-Skip: "false"
+  X-Test-Needs-Other: "false"
+body:
+  type: json
+  content: |-
+    {
+      "custom_fields": [
+        {
+          "key": "expired_date",
+          "label": "Tanggal Kadaluarsa",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "rack_location",
+          "label": "Kode Rak",
+          "type": "string",
+          "required": false
+        }
+      ]
+    }
+scripts:
+  - type: afterResponse
+    code: |
+      pm.test("TC-044 HTTP 401",()=>pm.response.to.have.status(401));
+      if((pm.response.headers.get("Content-Type")||"").includes("application/json"))pm.test("response envelope",()=>pm.expect(pm.response.json().status).to.eql("error"));
+    language: text/javascript
+order: 44000

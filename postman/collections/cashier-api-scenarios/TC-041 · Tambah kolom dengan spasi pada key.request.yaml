@@ -1,0 +1,38 @@
+$kind: http-request
+url: "{{base_url}}/businesses/{{business_id}}/products/schema"
+method: POST
+settings:
+  disableCookies: true
+headers:
+  Content-Type: application/json
+  X-Test-Auth: Bearer + cookie refresh\_token
+  X-Test-Role: OWNER
+  X-Test-Skip: "false"
+  X-Test-Needs-Other: "false"
+body:
+  type: json
+  content: |-
+    {
+      "custom_fields": [
+        {
+          "key": "bad key",
+          "label": "Tanggal Kadaluarsa",
+          "type": "date",
+          "required": false
+        },
+        {
+          "key": "rack_location",
+          "label": "Kode Rak",
+          "type": "string",
+          "required": false
+        }
+      ]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC-041 HTTP 422",()=>pm.response.to.have.status(422));
+      if((pm.response.headers.get("Content-Type")||"").includes("application/json"))pm.test("response envelope",()=>pm.expect(pm.response.json().status).to.eql("error"));
+      pm.test("response code VALIDATION_ERROR",()=>pm.expect(pm.response.json().code).to.eql("VALIDATION_ERROR"));
+    language: text/javascript
+order: 41000

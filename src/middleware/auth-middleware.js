@@ -8,8 +8,8 @@ const authMiddleware = (req, res, next) => {
         if (!authHeader || !authHeader.startsWith("Bearer ")) {
             throw new ResponseError(
                 401,
-                "Unauthorization. Akses ditolak atau sesi login tidak valid.",
-                "UNAUTHORIZED"
+                "Sesi login Anda telah berakhir. Silakan login kembali.",
+                "UNAUTHENTICATED"
             );
         }
 
@@ -17,8 +17,8 @@ const authMiddleware = (req, res, next) => {
         if (!cookies.refresh_token) {
             throw new ResponseError(
                 401,
-                "Unauthorization. Akses ditolak atau sesi login tidak valid.",
-                "UNAUTHORIZED"
+                "Sesi login Anda telah berakhir. Silakan login kembali.",
+                "UNAUTHENTICATED"
             );
         }
 
@@ -27,12 +27,36 @@ const authMiddleware = (req, res, next) => {
         if (!token || !jwtSecret) {
             throw new ResponseError(
                 401,
-                "Unauthorization. Akses ditolak atau sesi login tidak valid.",
-                "UNAUTHORIZED"
+                "Sesi login Anda telah berakhir. Silakan login kembali.",
+                "UNAUTHENTICATED"
             );
         }
 
         const decoded = jwt.verify(token, jwtSecret);
+        if (!decoded || typeof decoded !== "object" || !String(decoded.user_id ?? "").trim()) {
+            throw new ResponseError(
+                401,
+                "Sesi login Anda telah berakhir. Silakan login kembali.",
+                "UNAUTHENTICATED"
+            );
+        }
+
+        if (cookies.role && cookies.role.toLowerCase() !== String(decoded.role ?? "").toLowerCase()) {
+            throw new ResponseError(
+                401,
+                "Sesi login Anda telah berakhir. Silakan login kembali.",
+                "UNAUTHENTICATED"
+            );
+        }
+
+        if (cookies.user_id && cookies.user_id !== String(decoded.user_id)) {
+            throw new ResponseError(
+                401,
+                "Sesi login Anda telah berakhir. Silakan login kembali.",
+                "UNAUTHENTICATED"
+            );
+        }
+
         req.user = decoded;
         return next();
     } catch (error) {
@@ -42,8 +66,8 @@ const authMiddleware = (req, res, next) => {
         return next(
             new ResponseError(
                 401,
-                "Unauthorization. Akses ditolak atau sesi login tidak valid.",
-                "UNAUTHORIZED"
+                "Sesi login Anda telah berakhir. Silakan login kembali.",
+                "UNAUTHENTICATED"
             )
         );
     }

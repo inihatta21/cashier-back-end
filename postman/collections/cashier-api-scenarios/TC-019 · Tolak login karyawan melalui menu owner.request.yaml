@@ -1,0 +1,27 @@
+$kind: http-request
+url: "{{base_url}}/auth/login"
+method: POST
+settings:
+  disableCookies: true
+headers:
+  Content-Type: application/json
+  X-Test-Auth: Publik
+  X-Test-Role: KARYAWAN
+  X-Test-Skip: "false"
+  X-Test-Needs-Other: "false"
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{email}}",
+      "password": "{{password}}",
+      "role": "OWNER"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC-019 HTTP 403",()=>pm.response.to.have.status(403));
+      if((pm.response.headers.get("Content-Type")||"").includes("application/json"))pm.test("response envelope",()=>pm.expect(pm.response.json().status).to.eql("error"));
+      pm.test("response code ROLE_MISMATCH",()=>pm.expect(pm.response.json().code).to.eql("ROLE_MISMATCH"));
+    language: text/javascript
+order: 19000

@@ -78,6 +78,21 @@ const login = async (request) => {
             .first();
 
         if (!owner) {
+            const employeeByCode = await db.orm.public.UserEmployee
+                .where({ idEmployees: payload.email })
+                .first();
+            const employee = employeeByCode ?? await db.orm.public.UserEmployee
+                .where({ phoneNumber: payload.email })
+                .first();
+
+            if (employee) {
+                throw new ResponseError(
+                    403,
+                    "Akun ini terdaftar sebagai Karyawan. Silakan login melalui menu Karyawan.",
+                    "ROLE_MISMATCH"
+                );
+            }
+
             throw new ResponseError(
                 401,
                 "Email atau password yang Anda masukkan salah.",
@@ -98,19 +113,11 @@ const login = async (request) => {
             .where({ ownerId: owner.id })
             .first();
 
-        if (!business?.id) {
-            throw new ResponseError(
-                400,
-                "Bisnis belum terdaftar. Silakan daftarkan bisnis terlebih dahulu.",
-                "BUSINESS_NOT_REGISTERED"
-            );
-        }
-
         const accessToken = jwt.sign(
             {
                 role: payload.role,
                 user_id: owner.id,
-                businesses_id: business.id
+                businesses_id: business?.id ?? null
             },
             jwtSecret,
             { expiresIn: "15m" }
@@ -120,7 +127,7 @@ const login = async (request) => {
             {
                 role: payload.role,
                 user_id: owner.id,
-                businesses_id: business.id
+                businesses_id: business?.id ?? null
             },
             jwtSecret,
             { expiresIn: "7d" }
@@ -283,7 +290,7 @@ const refreshAccessToken = async (refreshToken) => {
         );
     }
 
-    if (!decoded.businesses_id) {
+    if (!decoded.user_id || !decoded.role) {
         throw new ResponseError(
             401,
             "Unauthorization: refresh_token tidak valid atau sudah berakhir.",
@@ -295,7 +302,7 @@ const refreshAccessToken = async (refreshToken) => {
         {
             role: decoded.role,
             user_id: decoded.user_id,
-            businesses_id: decoded.businesses_id
+            businesses_id: decoded.businesses_id ?? null
         },
         jwtSecret,
         { expiresIn: "15m" }

@@ -8,9 +8,9 @@ import { exportAccountingReportController } from "../controller/transaction-expo
 
 const transactionRouter = express.Router();
 
-transactionRouter.post("/", authMiddleware, authorizeRoles("KARYAWAN"), createTransactionController);
+transactionRouter.post("/", authMiddleware, authorizeRoles(["OWNER", "KARYAWAN"]), createTransactionController);
 transactionRouter.get("/", authMiddleware, authorizeRoles(["OWNER", "KARYAWAN"]), getTransactionHistoryController);
 transactionRouter.get("/export", authMiddleware, authorizeRoles("OWNER"), exportAccountingReportController);
-transactionRouter.get("/:transaction_id", authMiddleware, authorizeRoles("KARYAWAN"), getTransactionDetailController);
+transactionRouter.get("/:transaction_id", authMiddleware, authorizeRoles(["OWNER", "KARYAWAN"]), getTransactionDetailController);
 
 export { transactionRouter };

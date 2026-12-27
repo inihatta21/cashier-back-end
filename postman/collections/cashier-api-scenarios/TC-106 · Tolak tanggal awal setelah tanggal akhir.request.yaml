@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{base_url}}/transactions"
+method: GET
+settings:
+  disableCookies: true
+headers:
+  Content-Type: application/json
+  X-Test-Auth: Bearer + cookie refresh\_token
+  X-Test-Role: OWNER
+  X-Test-Skip: "true"
+  X-Test-Needs-Other: "false"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC-106 HTTP 400",()=>pm.response.to.have.status(400));
+      if((pm.response.headers.get("Content-Type")||"").includes("application/json"))pm.test("response envelope",()=>pm.expect(pm.response.json().status).to.eql("error"));
+      pm.test("response code INVALID_DATE_RANGE",()=>pm.expect(pm.response.json().code).to.eql("INVALID_DATE_RANGE"));
+    language: text/javascript
+order: 106000

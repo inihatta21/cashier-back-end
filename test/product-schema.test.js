@@ -45,13 +45,46 @@ afterEach(() => {
 });
 
 describe("GET /v1/businesses/:business_id/products/schema", () => {
+    it("returns 401 UNAUTHENTICATED when access token is expired (API-118)", async () => {
+        const expiredToken = jwt.sign(
+            { role: "OWNER", user_id: "usr_owner_001", businesses_id: "biz_98765" },
+            process.env.JWT_SECRET,
+            { expiresIn: -10 }
+        );
+        const response = await request(web)
+            .get("/v1/businesses/biz_98765/products/schema")
+            .set("Authorization", `Bearer ${expiredToken}`)
+            .set("Cookie", ["refresh_token=signed-token"]);
+
+        expect(response.status).toBe(401);
+        expect(response.body).toEqual({
+            status: "error",
+            code: "UNAUTHENTICATED",
+            message: "Sesi login Anda telah berakhir. Silakan login kembali."
+        });
+    });
+
+    it("returns 401 UNAUTHENTICATED when refresh_token cookie is missing (API-119)", async () => {
+        const token = createAccessToken("OWNER", "biz_98765");
+        const response = await request(web)
+            .get("/v1/businesses/biz_98765/products/schema")
+            .set("Authorization", `Bearer ${token}`);
+
+        expect(response.status).toBe(401);
+        expect(response.body).toEqual({
+            status: "error",
+            code: "UNAUTHENTICATED",
+            message: "Sesi login Anda telah berakhir. Silakan login kembali."
+        });
+    });
+
     it("returns 401 when Authorization header is missing", async () => {
         const response = await request(web)
             .get("/v1/businesses/biz_98765/products/schema")
             .set("Cookie", ["refresh_token=signed-token"]);
 
         expect(response.status).toBe(401);
-        expect(response.body.code).toBe("UNAUTHORIZED");
+        expect(response.body.code).toBe("UNAUTHENTICATED");
     });
 
     it("returns 403 when business_id does not match token businesses_id", async () => {
@@ -170,7 +203,7 @@ describe("POST /v1/businesses/:business_id/products/schema", () => {
             .send(validCustomFieldsPayload);
 
         expect(response.status).toBe(401);
-        expect(response.body.code).toBe("UNAUTHORIZED");
+        expect(response.body.code).toBe("UNAUTHENTICATED");
     });
 
     it("returns 403 when user is not OWNER", async () => {
@@ -185,7 +218,7 @@ describe("POST /v1/businesses/:business_id/products/schema", () => {
         expect(response.body).toEqual({
             status: "error",
             code: "FORBIDDEN_ACCESS",
-            message: "Anda tidak memiliki izin untuk mengubah struktur kolom produk bisnis ini."
+            message: "Anda tidak memiliki izin untuk mengakses endpoint ini."
         });
     });
 
@@ -253,7 +286,7 @@ describe("PUT /v1/businesses/:business_id/products/schema", () => {
             .send(validCustomFieldsPayload);
 
         expect(response.status).toBe(401);
-        expect(response.body.code).toBe("UNAUTHORIZED");
+        expect(response.body.code).toBe("UNAUTHENTICATED");
     });
 
     it("returns 403 when user is not OWNER", async () => {
@@ -268,7 +301,7 @@ describe("PUT /v1/businesses/:business_id/products/schema", () => {
         expect(response.body).toEqual({
             status: "error",
             code: "FORBIDDEN_ACCESS",
-            message: "Anda tidak memiliki izin untuk mengubah struktur kolom produk bisnis ini."
+            message: "Anda tidak memiliki izin untuk mengakses endpoint ini."
         });
     });
 

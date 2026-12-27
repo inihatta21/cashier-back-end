@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{base_url}}/transactions/{{transaction_id}}"
+method: GET
+settings:
+  disableCookies: true
+headers:
+  Content-Type: application/json
+  X-Test-Auth: Bearer + cookie refresh\_token
+  X-Test-Role: OWNER
+  X-Test-Skip: "false"
+  X-Test-Needs-Other: "false"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC-110 HTTP 404",()=>pm.response.to.have.status(404));
+      if((pm.response.headers.get("Content-Type")||"").includes("application/json"))pm.test("response envelope",()=>pm.expect(pm.response.json().status).to.eql("error"));
+      pm.test("response code TRANSACTION_NOT_FOUND",()=>pm.expect(pm.response.json().code).to.eql("TRANSACTION_NOT_FOUND"));
+    language: text/javascript
+order: 110000

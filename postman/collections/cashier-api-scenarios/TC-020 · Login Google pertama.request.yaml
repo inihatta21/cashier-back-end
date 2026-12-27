@@ -1,0 +1,24 @@
+$kind: http-request
+url: "{{base_url}}/auth/google"
+method: POST
+settings:
+  disableCookies: true
+headers:
+  Content-Type: application/json
+  X-Test-Auth: Publik
+  X-Test-Role: Publik
+  X-Test-Skip: "true"
+  X-Test-Needs-Other: "false"
+body:
+  type: json
+  content: |-
+    {
+      "id_token": "<google_oauth_id_token>"
+    }
+scripts:
+  - type: afterResponse
+    code: |
+      pm.test("TC-020 HTTP 200",()=>pm.response.to.have.status(200));
+      if((pm.response.headers.get("Content-Type")||"").includes("application/json"))pm.test("response envelope",()=>pm.expect(pm.response.json().status).to.eql("success"));
+    language: text/javascript
+order: 20000

@@ -1,0 +1,27 @@
+$kind: http-request
+url: "{{base_url}}/employees"
+method: POST
+settings:
+  disableCookies: true
+headers:
+  Content-Type: application/json
+  X-Test-Auth: Bearer + cookie refresh\_token
+  X-Test-Role: OWNER
+  X-Test-Skip: "false"
+  X-Test-Needs-Other: "false"
+body:
+  type: json
+  content: |-
+    {
+      "full_name": "Alexis",
+      "id_employees": "12eer45545",
+      "phone_number": "085784523833",
+      "password": "{{password}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |
+      pm.test("TC-084 HTTP 201",()=>pm.response.to.have.status(201));
+      if((pm.response.headers.get("Content-Type")||"").includes("application/json"))pm.test("response envelope",()=>pm.expect(pm.response.json().status).to.eql("success"));
+    language: text/javascript
+order: 84000

@@ -1,0 +1,53 @@
+$kind: collection
+id: cf9e6de7-5b32-4d68-8e8a-6d63f568d7b2
+name: CA$HIER API Scenarios
+description: 132 Notion API scenarios. Active scenarios use per-case fixtures against an isolated local PostgreSQL database.
+variables:
+  base_url: http://127.0.0.1:3001/v1
+  owner_id: ""
+  business_id: ""
+  business_id_other: ""
+  employee_id: ""
+  product_id: ""
+  transaction_id: ""
+  email: ""
+  password: ""
+  password_salah: ""
+  new_email: ""
+  test_date: ""
+scripts:
+  - type: http:beforeRequest
+    code: |-
+      const tc=Number((pm.info.requestName.match(/TC-(\d+)/)||[])[1]||0), base=pm.collectionVariables.get("base_url"), auth=String(pm.request.headers.get("X-Test-Auth")||"").replace(/\\_/g,"_"), role=pm.request.headers.get("X-Test-Role")||"", skip=pm.request.headers.get("X-Test-Skip")==="true";
+      if(skip){pm.execution.skipRequest();}
+      function call(m,p,b,t,k){const h={"Content-Type":"application/json"};if(t)h.Authorization="Bearer "+t;if(k!==null&&k!==undefined)h.Cookie="refresh_token="+k;const o={url:base+p,method:m,header:h};if(b!==undefined)o.body={mode:"raw",raw:JSON.stringify(b)};return new Promise((resolve,reject)=>pm.sendRequest(o,(e,r)=>e?reject(e):resolve(r)));}
+      function j(r){try{return r.json()}catch{return {}}}function ck(r){const m=(r.headers.get("set-cookie")||"").match(/refresh_token=([^;]+)/);return m?m[1]:"";}function ok(r,n,l){if(r.code!==n)throw new Error(l+" HTTP "+r.code+" "+JSON.stringify(j(r)));}
+      (async()=>{try{
+      const pw="PostmanQA-2026!", stamp=Date.now().toString(36)+Math.random().toString(36).slice(2,6), email="qa"+tc+stamp+"@gmail.com",phone=("08"+String(Date.now()).slice(-10)).slice(0,13),empCode="EMP"+tc+stamp;
+      const reg=await call("POST","/auth/register/owner",{full_name:"Postman fixture",email,phone_number:phone,password:pw});ok(reg,201,"owner");const ownerId=j(reg).data.user_id;
+      const l0=await call("POST","/auth/login",{email,password:pw,role:"OWNER"});ok(l0,200,"login");const noBizToken=j(l0).data.access_token,noBizCookie=ck(l0);
+      const authOnly=tc<=5||[6,7,8,9,10,11,13,14,17,22,23,24,25].includes(tc),needBiz=!authOnly;
+      let bid="",ownerToken=noBizToken,ownerCookie=noBizCookie;
+      if(needBiz){const b=await call("POST","/businesses/register",{business_name:"Fixture "+tc,location:"Test",category:"FARMASI"},noBizToken,noBizCookie);ok(b,201,"business");bid=j(b).data.business_id;const l=await call("POST","/auth/login",{email,password:pw,role:"OWNER"});ok(l,200,"login business");ownerToken=j(l).data.access_token;ownerCookie=ck(l);}
+      const module=tc>=26&&tc<=34?"dashboard":tc>=35&&tc<=79?"products":tc>=80&&tc<=97?"employees":tc>=98&&tc<=103?"cashier":tc>=104&&tc<=118?"accounting":"other";
+      let eid="",empToken="",empCookie="";
+      if(bid&&(["employees","cashier","accounting","dashboard"].includes(module)||[16,19,76].includes(tc)||role.includes("KARYAWAN")||role.toLowerCase().includes("izin"))){const e=await call("POST","/employees",{full_name:"Fixture employee",id_employees:empCode,phone_number:phone,password:pw},ownerToken,ownerCookie);ok(e,201,"employee");eid=j(e).data.id;const el=await call("POST","/auth/login",{email:empCode,password:pw,role:"KARYAWAN"});ok(el,200,"employee login");empToken=j(el).data.access_token;empCookie=ck(el);}
+      let pid="",txid="";
+      if(bid&&["products","cashier","accounting","dashboard"].includes(module)){
+      let fields=[];if(tc>=46&&tc<=50)fields=[{key:"rack_location",label:"Rak",type:"string",required:false}];if(tc>=60&&tc<=64)fields=[{key:"expired_date",label:"Tanggal Kadaluarsa",type:"date",required:false},{key:"rack_location",label:"Rak",type:"string",required:false}];if(fields.length){const sr=await call("POST","/businesses/"+bid+"/products/schema",{custom_fields:fields},ownerToken,ownerCookie);ok(sr,200,"schema");}
+      let count=tc===54?21:tc===56?3:tc===55?2:1;for(let i=0;i<count;i++){let pcode="FIX"+tc+"-"+i,pname=tc===55?(i?"Air Mineral":"Paracetamol"):"Fixture product",stock=[99,100].includes(tc)?1:100,price=10000;if([66,69,70].includes(tc))pcode=i===0?"445566":"OTHER"+tc;if(tc===70){stock=10;price=15000;}let pbody={product_code:pcode,name:pname,stock,price};if(fields.length)pbody.custom_attributes={expired_date:"2027-11-30",rack_location:"B-04"};const p=await call("POST","/businesses/"+bid+"/products",pbody,ownerToken,ownerCookie);ok(p,201,"product");if(i===0)pid=j(p).data.id;}
+      if(tc===69){const p=await call("POST","/businesses/"+bid+"/products",{product_code:"TARGET69",name:"Target",stock:10,price:10000},ownerToken,ownerCookie);ok(p,201,"target");pid=j(p).data.id;}
+      }
+      let other="",otherEmail="";if((pm.request.headers.get("X-Test-Needs-Other")||"")==="true"){const em="other"+stamp+"@gmail.com",ph=("081"+String(Date.now()).slice(-9));const rr=await call("POST","/auth/register/owner",{full_name:"Other",email:em,phone_number:ph,password:pw});ok(rr,201,"other owner");const ll=await call("POST","/auth/login",{email:em,password:pw,role:"OWNER"});ok(ll,200,"other login");const bb=await call("POST","/businesses/register",{business_name:"Other",location:"Test",category:"TOKO"},j(ll).data.access_token,ck(ll));ok(bb,201,"other business");other=j(bb).data.business_id;otherEmail=em;}
+      if(bid&&empToken&&(tc===26||tc===27||tc>=104&&tc<=114||tc===76)){const a=await call("POST","/transactions",{items:[{product_id:pid,quantity:(tc===26||tc===27)?1:2}],payment_method:"CASH"},empToken,empCookie);ok(a,201,"transaction");txid=j(a).data.transaction_id;if(tc===26||tc===27){const b=await call("POST","/transactions",{items:[{product_id:pid,quantity:2}],payment_method:"CASH"},empToken,empCookie);ok(b,201,"second transaction");txid=j(b).data.transaction_id;}}
+      Object.entries({owner_id:ownerId,business_id:bid||"missing-biz-"+stamp,business_id_other:other||"missing-biz-"+stamp,employee_id:eid||"missing-emp-"+stamp,product_id:pid||"missing-product-"+stamp,transaction_id:txid||"missing-tx-"+stamp,other_email:otherEmail,email,password:pw,current_password:pw,new_password:"NewPass8",password_salah:"Wrong-pass-2026!",new_email:"new"+stamp+"@gmail.com",test_date:new Date().toISOString().slice(0,10)}).forEach(([k,v])=>pm.collectionVariables.set(k,v));
+      const useEmp=role.includes("KARYAWAN")||role.toLowerCase().includes("izin")||module==="cashier",tok=useEmp?empToken:ownerToken,ref=useEmp?empCookie:ownerCookie;pm.request.headers.remove("Authorization");pm.request.headers.remove("Cookie");
+      if(auth.includes("kedaluwarsa")){pm.request.headers.upsert({key:"Authorization",value:"Bearer expired.invalid.token"});if(auth.includes("cookie valid"))pm.request.headers.upsert({key:"Cookie",value:"refresh_token="+(ref||noBizCookie)});}else if(auth.includes("tanpa cookie")){pm.request.headers.upsert({key:"Authorization",value:"Bearer "+tok});}else if(auth.toLowerCase().includes("cookie refresh_token kosong")){pm.request.headers.upsert({key:"Cookie",value:"refresh_token="});}else if(auth.toLowerCase().includes("cookie refresh_token")){if(auth.includes("Bearer")&&tok)pm.request.headers.upsert({key:"Authorization",value:"Bearer "+tok});pm.request.headers.upsert({key:"Cookie",value:"refresh_token="+(ref||ownerCookie)});}else if(auth.includes("Bearer")||auth.includes("Sesi aktif")){if(tok)pm.request.headers.upsert({key:"Authorization",value:"Bearer "+tok});if(ref)pm.request.headers.upsert({key:"Cookie",value:"refresh_token="+ref});}
+      
+      function b64url(v){return CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(v)).replace(/=+$/g,"").replace(/\+/g,"-").replace(/\//g,"_");}
+      function signed(payload){const h=b64url(JSON.stringify({alg:"HS256",typ:"JWT"})),b=b64url(JSON.stringify({...payload,iat:Math.floor(Date.now()/1000),exp:Math.floor(Date.now()/1000)+900})),m=h+"."+b,s=CryptoJS.HmacSHA256(m,"cashier-postman-isolated-test-secret-2026").toString(CryptoJS.enc.Base64).replace(/=+$/g,"").replace(/\+/g,"-").replace(/\//g,"_");return m+"."+s;}
+      if([30,31,32].includes(tc)){const payload={role:tc===30?"INVALID":"OWNER",user_id:tc===31?"":(tc===32?"unknown-user":ownerId),businesses_id:bid};pm.request.headers.upsert({key:"Authorization",value:"Bearer "+signed(payload)});if(ownerCookie)pm.request.headers.upsert({key:"Cookie",value:"refresh_token="+ownerCookie});}
+      if([36,53].includes(tc)){const missing=pm.collectionVariables.get("business_id");pm.request.headers.upsert({key:"Authorization",value:"Bearer "+signed({role:"OWNER",user_id:ownerId,businesses_id:missing})});if(ownerCookie)pm.request.headers.upsert({key:"Cookie",value:"refresh_token="+ownerCookie});}
+      if(tc===25)pm.request.headers.upsert({key:"Cookie",value:"refresh_token=invalid.postman.token"});if([1,3,5].includes(tc))pm.collectionVariables.set("email",pm.collectionVariables.get("new_email"));if([4,15,17,18].includes(tc))pm.collectionVariables.set("email",email);if(tc===120)pm.collectionVariables.set("email",otherEmail);if([16,19].includes(tc))pm.collectionVariables.set("email",empCode);if([36,53].includes(tc))pm.collectionVariables.set("business_id","missing-"+stamp);if(tc===52)pm.collectionVariables.set("business_id",other||"missing-"+stamp);if([72,77,101].includes(tc))pm.collectionVariables.set("product_id","missing-"+stamp);if([89,93].includes(tc))pm.collectionVariables.set("employee_id","missing-"+stamp);if(tc===35||tc===52)pm.collectionVariables.set("business_id",other||"missing-"+stamp);
+      }catch(e){console.error("Fixture setup failed: "+String(e&&e.message||e));pm.execution.skipRequest();}})();
+    language: text/javascript

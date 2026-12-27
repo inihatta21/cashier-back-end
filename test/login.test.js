@@ -136,7 +136,7 @@ describe("POST /v1/auth/login", () => {
         });
     });
 
-    it("returns 400 when owner has not registered a business", async () => {
+    it("returns a session with no business when owner has not registered one", async () => {
         const hashedPassword = await bcrypt.hash(validLogin.password, 10);
         jest.spyOn(ownerCollection, "where").mockReturnValue({
             first: jest.fn().mockResolvedValue({
@@ -156,12 +156,19 @@ describe("POST /v1/auth/login", () => {
             .post("/v1/auth/login")
             .send(validLogin);
 
-        expect(response.status).toBe(400);
-        expect(response.body).toEqual({
-            status: "error",
-            code: "BUSINESS_NOT_REGISTERED",
-            message: "Bisnis belum terdaftar. Silakan daftarkan bisnis terlebih dahulu."
+        expect(response.status).toBe(200);
+        expect(response.body).toMatchObject({
+            status: "success",
+            data: { user: { business: {} } }
         });
+        expect(jwt.verify(response.body.data.access_token, "test-secret")).toMatchObject({
+            role: "OWNER",
+            user_id: "usr_owner_001",
+            businesses_id: null
+        });
+        const refreshCookie = (response.headers["set-cookie"] || [])
+            .find((cookie) => cookie.startsWith("refresh_token=") && cookie.includes("HttpOnly"));
+        expect(refreshCookie).toBeDefined();
     });
 
     it("returns 200 with tokens and cookies when karyawan logs in", async () => {

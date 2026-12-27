@@ -1,0 +1,28 @@
+$kind: http-request
+url: "{{base_url}}/auth/register/owner"
+method: POST
+settings:
+  disableCookies: true
+headers:
+  Content-Type: application/json
+  X-Test-Auth: Publik
+  X-Test-Role: Publik
+  X-Test-Skip: "true"
+  X-Test-Needs-Other: "false"
+body:
+  type: json
+  content: |-
+    {
+      "full_name": {},
+      "email": "{{email}}",
+      "phone_number": "081234567890",
+      "password": "{{password}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC-005 HTTP 400",()=>pm.response.to.have.status(400));
+      if((pm.response.headers.get("Content-Type")||"").includes("application/json"))pm.test("response envelope",()=>pm.expect(pm.response.json().status).to.eql("error"));
+      pm.test("response code INVALID_INPUT",()=>pm.expect(pm.response.json().code).to.eql("INVALID_INPUT"));
+    language: text/javascript
+order: 5000

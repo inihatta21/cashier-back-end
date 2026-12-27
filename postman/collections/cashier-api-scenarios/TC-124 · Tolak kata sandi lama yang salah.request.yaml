@@ -1,0 +1,26 @@
+$kind: http-request
+url: "{{base_url}}/profile/password"
+method: PATCH
+settings:
+  disableCookies: true
+headers:
+  Content-Type: application/json
+  X-Test-Auth: Bearer + cookie refresh\_token
+  X-Test-Role: Pengguna
+  X-Test-Skip: "false"
+  X-Test-Needs-Other: "false"
+body:
+  type: json
+  content: |-
+    {
+      "current_password": "{{password_salah}}",
+      "new_password": "{{new_password}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC-124 HTTP 400",()=>pm.response.to.have.status(400));
+      if((pm.response.headers.get("Content-Type")||"").includes("application/json"))pm.test("response envelope",()=>pm.expect(pm.response.json().status).to.eql("error"));
+      pm.test("response code WRONG_CURRENT_PASSWORD",()=>pm.expect(pm.response.json().code).to.eql("WRONG_CURRENT_PASSWORD"));
+    language: text/javascript
+order: 124000

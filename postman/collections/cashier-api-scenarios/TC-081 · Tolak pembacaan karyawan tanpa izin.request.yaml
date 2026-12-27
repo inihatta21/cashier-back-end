@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{base_url}}/employees"
+method: GET
+settings:
+  disableCookies: true
+headers:
+  Content-Type: application/json
+  X-Test-Auth: Bearer + cookie refresh\_token
+  X-Test-Role: Tanpa izin lihat karyawan
+  X-Test-Skip: "false"
+  X-Test-Needs-Other: "false"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC-081 HTTP 403",()=>pm.response.to.have.status(403));
+      if((pm.response.headers.get("Content-Type")||"").includes("application/json"))pm.test("response envelope",()=>pm.expect(pm.response.json().status).to.eql("error"));
+      pm.test("response code FORBIDDEN_ACCESS",()=>pm.expect(pm.response.json().code).to.eql("FORBIDDEN_ACCESS"));
+    language: text/javascript
+order: 81000

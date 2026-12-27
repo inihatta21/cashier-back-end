@@ -1,0 +1,26 @@
+$kind: http-request
+url: "{{base_url}}/transactions"
+method: POST
+settings:
+  disableCookies: true
+headers:
+  Content-Type: application/json
+  X-Test-Auth: Bearer + cookie refresh\_token
+  X-Test-Role: KARYAWAN
+  X-Test-Skip: "false"
+  X-Test-Needs-Other: "false"
+body:
+  type: json
+  content: |-
+    {
+      "items": [],
+      "payment_method": "CASH"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC-099 HTTP 400",()=>pm.response.to.have.status(400));
+      if((pm.response.headers.get("Content-Type")||"").includes("application/json"))pm.test("response envelope",()=>pm.expect(pm.response.json().status).to.eql("error"));
+      pm.test("response code EMPTY_CART",()=>pm.expect(pm.response.json().code).to.eql("EMPTY_CART"));
+    language: text/javascript
+order: 99000

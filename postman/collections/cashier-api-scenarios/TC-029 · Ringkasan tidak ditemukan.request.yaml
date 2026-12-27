@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{base_url}}/dashboard/summary?date={{test_date}}"
+method: GET
+settings:
+  disableCookies: true
+headers:
+  Content-Type: application/json
+  X-Test-Auth: Bearer + cookie refresh\_token
+  X-Test-Role: OWNER
+  X-Test-Skip: "true"
+  X-Test-Needs-Other: "false"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC-029 HTTP 404",()=>pm.response.to.have.status(404));
+      if((pm.response.headers.get("Content-Type")||"").includes("application/json"))pm.test("response envelope",()=>pm.expect(pm.response.json().status).to.eql("error"));
+      pm.test("response code NOT_FOUND",()=>pm.expect(pm.response.json().code).to.eql("NOT_FOUND"));
+    language: text/javascript
+order: 29000

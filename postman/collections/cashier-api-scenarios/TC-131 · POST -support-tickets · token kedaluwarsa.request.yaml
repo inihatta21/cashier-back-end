@@ -1,0 +1,26 @@
+$kind: http-request
+name: TC-131 · POST /support/tickets · token kedaluwarsa
+url: "{{base_url}}/support/tickets"
+method: POST
+settings:
+  disableCookies: true
+headers:
+  Content-Type: application/json
+  X-Test-Auth: Bearer kedaluwarsa + cookie valid
+  X-Test-Role: Pengguna
+  X-Test-Skip: "false"
+  X-Test-Needs-Other: "false"
+body:
+  type: json
+  content: |-
+    {
+      "subject": "Kendala Pencatatan Transaksi",
+      "message": "Halo tim support, saya mengalami kendala saat..."
+    }
+scripts:
+  - type: afterResponse
+    code: |
+      pm.test("TC-131 HTTP 401",()=>pm.response.to.have.status(401));
+      if((pm.response.headers.get("Content-Type")||"").includes("application/json"))pm.test("response envelope",()=>pm.expect(pm.response.json().status).to.eql("error"));
+    language: text/javascript
+order: 131000

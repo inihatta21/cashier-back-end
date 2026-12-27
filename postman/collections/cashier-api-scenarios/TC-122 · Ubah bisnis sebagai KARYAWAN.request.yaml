@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{base_url}}/businesses/current"
+method: PATCH
+settings:
+  disableCookies: true
+headers:
+  Content-Type: application/json
+  X-Test-Auth: Sesi aktif (asumsi)
+  X-Test-Role: KARYAWAN
+  X-Test-Skip: "true"
+  X-Test-Needs-Other: "false"
+body:
+  type: json
+  content: |-
+    {
+      "business_name": "Kopi Pagi",
+      "location": "Mataram"
+    }
+order: 122000

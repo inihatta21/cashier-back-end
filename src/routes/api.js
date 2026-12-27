@@ -5,6 +5,7 @@ import { dashboardRouter } from "./dashboard-routes.js";
 import { employeeRouter } from "./employee-routes.js";
 import { transactionRouter } from "./transaction-routes.js";
 import { profileRouter } from "./profile-routes.js";
+import { supportRouter } from "./support-routes.js";
 
 const apiRouter = express.Router();
 
@@ -21,5 +22,6 @@ apiRouter.use("/dashboard", dashboardRouter);
 apiRouter.use("/employees", employeeRouter);
 apiRouter.use("/transactions", transactionRouter);
 apiRouter.use("/profile", profileRouter);
+apiRouter.use("/support", supportRouter);
 
 export { apiRouter };

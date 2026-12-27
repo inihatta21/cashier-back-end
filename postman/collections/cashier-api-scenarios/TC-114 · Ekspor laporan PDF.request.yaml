@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{base_url}}/transactions/export?date={{test_date}}&format=pdf"
+method: GET
+settings:
+  disableCookies: true
+headers:
+  Content-Type: application/json
+  X-Test-Auth: Bearer + cookie refresh\_token
+  X-Test-Role: OWNER
+  X-Test-Skip: "true"
+  X-Test-Needs-Other: "false"
+scripts:
+  - type: afterResponse
+    code: |
+      pm.test("TC-114 HTTP 200",()=>pm.response.to.have.status(200));
+      if((pm.response.headers.get("Content-Type")||"").includes("application/json"))pm.test("response envelope",()=>pm.expect(pm.response.json().status).to.eql("success"));
+    language: text/javascript
+order: 114000

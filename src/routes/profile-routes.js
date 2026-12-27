@@ -5,7 +5,7 @@ import { updateProfileController, updatePasswordController } from "../controller
 
 const profileRouter = express.Router();
 
-profileRouter.patch("/password", authMiddleware, authorizeRoles("OWNER"), updatePasswordController);
+profileRouter.patch("/password", authMiddleware, authorizeRoles(["OWNER", "KARYAWAN"]), updatePasswordController);
 profileRouter.patch("/", authMiddleware, authorizeRoles("OWNER"), updateProfileController);
 
 export { profileRouter };

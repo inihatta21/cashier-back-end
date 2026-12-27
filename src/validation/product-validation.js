@@ -108,7 +108,15 @@ const createProductBodySchema = Joi.object({
         "number.min": "Harga harus berupa angka dan tidak boleh negatif.",
         "any.required": "Harga wajib diisi."
     }),
-    custom_attributes: Joi.object().default({})
+    custom_attributes: Joi.object({
+        expired_date: Joi.string()
+            .pattern(/^\d{4}-\d{2}-\d{2}$/)
+            .messages({
+                "string.pattern.base": "Format tanggal harus YYYY-MM-DD."
+            })
+    })
+        .unknown(true)
+        .default({})
 }).messages({
     "object.unknown": "Data yang dimasukkan tidak valid."
 });

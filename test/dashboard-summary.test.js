@@ -33,7 +33,76 @@ describe("GET /v1/dashboard/summary", () => {
             .set("Cookie", ["refresh_token=signed-token"]);
 
         expect(response.status).toBe(401);
-        expect(response.body.code).toBe("UNAUTHORIZED");
+        expect(response.body.code).toBe("UNAUTHENTICATED");
+    });
+
+    it("returns 401 UNAUTHENTICATED when access token is expired (API-116)", async () => {
+        const expiredToken = jwt.sign(
+            { role: "OWNER", user_id: "usr_owner_001", businesses_id: "biz_98765" },
+            process.env.JWT_SECRET,
+            { expiresIn: -10 }
+        );
+        const response = await request(web)
+            .get("/v1/dashboard/summary?date=2025-12-23")
+            .set("Authorization", `Bearer ${expiredToken}`)
+            .set("Cookie", ["refresh_token=signed-token"]);
+
+        expect(response.status).toBe(401);
+        expect(response.body).toEqual({
+            status: "error",
+            code: "UNAUTHENTICATED",
+            message: "Sesi login Anda telah berakhir. Silakan login kembali."
+        });
+    });
+
+    it("returns 401 when cookie role does not match token role (API-157)", async () => {
+        const token = createAccessToken();
+        const response = await request(web)
+            .get("/v1/dashboard/summary?date=2025-12-23")
+            .set("Authorization", `Bearer ${token}`)
+            .set("Cookie", ["refresh_token=signed-token", "role=karyawan"]);
+
+        expect(response.status).toBe(401);
+        expect(response.body).toEqual({
+            status: "error",
+            code: "UNAUTHENTICATED",
+            message: "Sesi login Anda telah berakhir. Silakan login kembali."
+        });
+    });
+
+    it("returns 401 when cookie user_id does not match token user_id (API-159)", async () => {
+        const token = createAccessToken();
+        const response = await request(web)
+            .get("/v1/dashboard/summary?date=2025-12-23")
+            .set("Authorization", `Bearer ${token}`)
+            .set("Cookie", ["refresh_token=signed-token", "user_id=usr_other_999"]);
+
+        expect(response.status).toBe(401);
+        expect(response.body).toEqual({
+            status: "error",
+            code: "UNAUTHENTICATED",
+            message: "Sesi login Anda telah berakhir. Silakan login kembali."
+        });
+    });
+
+    it("returns 401 when user_id in token is empty (API-158)", async () => {
+        const token = jwt.sign(
+            { role: "OWNER", user_id: "", businesses_id: "biz_98765" },
+            process.env.JWT_SECRET,
+            { expiresIn: "15m" }
+        );
+
+        const response = await request(web)
+            .get("/v1/dashboard/summary?date=2025-12-23")
+            .set("Authorization", `Bearer ${token}`)
+            .set("Cookie", ["refresh_token=signed-token"]);
+
+        expect(response.status).toBe(401);
+        expect(response.body).toEqual({
+            status: "error",
+            code: "UNAUTHENTICATED",
+            message: "Sesi login Anda telah berakhir. Silakan login kembali."
+        });
     });
 
     it("returns 400 when date query format is invalid", async () => {

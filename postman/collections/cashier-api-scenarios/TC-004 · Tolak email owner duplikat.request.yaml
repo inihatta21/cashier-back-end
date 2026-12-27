@@ -1,0 +1,28 @@
+$kind: http-request
+url: "{{base_url}}/auth/register/owner"
+method: POST
+settings:
+  disableCookies: true
+headers:
+  Content-Type: application/json
+  X-Test-Auth: Publik
+  X-Test-Role: Publik
+  X-Test-Skip: "false"
+  X-Test-Needs-Other: "false"
+body:
+  type: json
+  content: |-
+    {
+      "full_name": "Marco",
+      "email": "{{email}}",
+      "phone_number": "081234567890",
+      "password": "{{password}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC-004 HTTP 409",()=>pm.response.to.have.status(409));
+      if((pm.response.headers.get("Content-Type")||"").includes("application/json"))pm.test("response envelope",()=>pm.expect(pm.response.json().status).to.eql("error"));
+      pm.test("response code EMAIL_ALREADY_EXISTS",()=>pm.expect(pm.response.json().code).to.eql("EMAIL_ALREADY_EXISTS"));
+    language: text/javascript
+order: 4000

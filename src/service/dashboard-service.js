@@ -21,12 +21,21 @@ const getSummary = async (query, user) => {
         );
     }
 
+    const userId = String(user?.user_id ?? "").trim();
+    if (!userId) {
+        throw new ResponseError(
+            401,
+            "Sesi login Anda telah berakhir. Silakan login kembali.",
+            "UNAUTHENTICATED"
+        );
+    }
+
     const businessId = user?.businesses_id;
     if (!businessId) {
         throw new ResponseError(
             401,
-            "Unauthorization. Akses ditolak atau sesi login tidak valid.",
-            "UNAUTHORIZED"
+            "Sesi login Anda telah berakhir. Silakan login kembali.",
+            "UNAUTHENTICATED"
         );
     }
 

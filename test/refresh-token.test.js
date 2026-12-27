@@ -60,7 +60,7 @@ describe("POST /v1/auth/refresh-token", () => {
         });
     });
 
-    it("returns 401 when refresh_token does not contain businesses_id", async () => {
+    it("refreshes an owner session while businesses_id is null", async () => {
         const tokenWithoutBusiness = jwt.sign(
             { role: "OWNER", user_id: "usr_owner_001", businesses_id: null },
             "test-secret",
@@ -71,11 +71,12 @@ describe("POST /v1/auth/refresh-token", () => {
             .post("/v1/auth/refresh-token")
             .set("Cookie", [`refresh_token=${tokenWithoutBusiness}`]);
 
-        expect(response.status).toBe(401);
-        expect(response.body).toEqual({
-            status: "error",
-            code: "UNAUTHORIZED",
-            message: "Unauthorization: refresh_token tidak valid atau sudah berakhir."
+        expect(response.status).toBe(200);
+        expect(response.body.status).toBe("success");
+        expect(jwt.verify(response.body.data.access_token, "test-secret")).toMatchObject({
+            role: "OWNER",
+            user_id: "usr_owner_001",
+            businesses_id: null
         });
     });
 

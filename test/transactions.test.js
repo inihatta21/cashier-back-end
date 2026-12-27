@@ -42,7 +42,7 @@ describe("POST /v1/transactions", () => {
             .send(payload);
 
         expect(response.status).toBe(401);
-        expect(response.body.code).toBe("UNAUTHORIZED");
+        expect(response.body.code).toBe("UNAUTHENTICATED");
     });
 
     it("rejects an invalid request body", async () => {

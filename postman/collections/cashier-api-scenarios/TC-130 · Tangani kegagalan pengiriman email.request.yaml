@@ -1,0 +1,26 @@
+$kind: http-request
+url: "{{base_url}}/support/tickets"
+method: POST
+settings:
+  disableCookies: true
+headers:
+  Content-Type: application/json
+  X-Test-Auth: Bearer + cookie refresh\_token
+  X-Test-Role: Pengguna
+  X-Test-Skip: "false"
+  X-Test-Needs-Other: "false"
+body:
+  type: json
+  content: |-
+    {
+      "subject": "Kendala Pencatatan Transaksi",
+      "message": "Halo tim support, saya mengalami kendala saat..."
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC-130 HTTP 500",()=>pm.response.to.have.status(500));
+      if((pm.response.headers.get("Content-Type")||"").includes("application/json"))pm.test("response envelope",()=>pm.expect(pm.response.json().status).to.eql("error"));
+      pm.test("response code MAIL_DELIVERY_FAILED",()=>pm.expect(pm.response.json().code).to.eql("MAIL_DELIVERY_FAILED"));
+    language: text/javascript
+order: 130000

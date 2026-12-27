@@ -1,0 +1,19 @@
+$kind: http-request
+name: TC-111 · GET /transactions/\{transaction\_id\} · token kedaluwarsa
+url: "{{base_url}}/transactions/{{transaction_id}}"
+method: GET
+settings:
+  disableCookies: true
+headers:
+  Content-Type: application/json
+  X-Test-Auth: Bearer kedaluwarsa + cookie valid
+  X-Test-Role: OWNER
+  X-Test-Skip: "false"
+  X-Test-Needs-Other: "false"
+scripts:
+  - type: afterResponse
+    code: |
+      pm.test("TC-111 HTTP 401",()=>pm.response.to.have.status(401));
+      if((pm.response.headers.get("Content-Type")||"").includes("application/json"))pm.test("response envelope",()=>pm.expect(pm.response.json().status).to.eql("error"));
+    language: text/javascript
+order: 111000

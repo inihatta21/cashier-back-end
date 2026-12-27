@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{base_url}}/auth/refresh-token"
+method: POST
+settings:
+  disableCookies: true
+headers:
+  Content-Type: application/json
+  X-Test-Auth: Cookie refresh\_token kedaluwarsa
+  X-Test-Role: Pengguna
+  X-Test-Skip: "false"
+  X-Test-Needs-Other: "false"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC-024 HTTP 401",()=>pm.response.to.have.status(401));
+      if((pm.response.headers.get("Content-Type")||"").includes("application/json"))pm.test("response envelope",()=>pm.expect(pm.response.json().status).to.eql("error"));
+      pm.test("response code UNAUTHORIZED",()=>pm.expect(pm.response.json().code).to.eql("UNAUTHORIZED"));
+    language: text/javascript
+order: 24000

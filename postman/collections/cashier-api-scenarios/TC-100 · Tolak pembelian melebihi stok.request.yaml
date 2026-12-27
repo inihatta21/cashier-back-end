@@ -1,0 +1,31 @@
+$kind: http-request
+url: "{{base_url}}/transactions"
+method: POST
+settings:
+  disableCookies: true
+headers:
+  Content-Type: application/json
+  X-Test-Auth: Bearer + cookie refresh\_token
+  X-Test-Role: KARYAWAN
+  X-Test-Skip: "false"
+  X-Test-Needs-Other: "false"
+body:
+  type: json
+  content: |-
+    {
+      "items": [
+        {
+          "product_id": "{{product_id}}",
+          "quantity": 2
+        }
+      ],
+      "payment_method": "CASH"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC-100 HTTP 422",()=>pm.response.to.have.status(422));
+      if((pm.response.headers.get("Content-Type")||"").includes("application/json"))pm.test("response envelope",()=>pm.expect(pm.response.json().status).to.eql("error"));
+      pm.test("response code INSUFFICIENT_STOCK",()=>pm.expect(pm.response.json().code).to.eql("INSUFFICIENT_STOCK"));
+    language: text/javascript
+order: 100000

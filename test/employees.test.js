@@ -34,7 +34,7 @@ describe("GET /v1/employees", () => {
             .set("Cookie", ["refresh_token=signed-token"]);
 
         expect(response.status).toBe(401);
-        expect(response.body.code).toBe("UNAUTHORIZED");
+        expect(response.body.code).toBe("UNAUTHENTICATED");
     });
 
     it("returns 403 when user is not OWNER", async () => {

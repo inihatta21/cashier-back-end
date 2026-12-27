@@ -38,7 +38,7 @@ describe("POST /v1/businesses/register", () => {
             .send(validRequest);
 
         expect(response.status).toBe(401);
-        expect(response.body.code).toBe("UNAUTHORIZED");
+        expect(response.body.code).toBe("UNAUTHENTICATED");
     });
 
     it("returns 401 when refresh_token cookie is missing", async () => {
@@ -49,7 +49,7 @@ describe("POST /v1/businesses/register", () => {
             .send(validRequest);
 
         expect(response.status).toBe(401);
-        expect(response.body.code).toBe("UNAUTHORIZED");
+        expect(response.body.code).toBe("UNAUTHENTICATED");
     });
 
     it("returns 422 when request payload is invalid", async () => {

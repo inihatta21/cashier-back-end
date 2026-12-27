@@ -1,0 +1,26 @@
+$kind: http-request
+url: "{{base_url}}/profile"
+method: PATCH
+settings:
+  disableCookies: true
+headers:
+  Content-Type: application/json
+  X-Test-Auth: Sesi aktif (asumsi)
+  X-Test-Role: OWNER
+  X-Test-Skip: "false"
+  X-Test-Needs-Other: "false"
+body:
+  type: json
+  content: |-
+    {
+      "full_name": "Marco",
+      "email": "{{email}}",
+      "phone_number": "081234567890"
+    }
+scripts:
+  - type: afterResponse
+    code: |
+      pm.test("TC-119 HTTP 200",()=>pm.response.to.have.status(200));
+      if((pm.response.headers.get("Content-Type")||"").includes("application/json"))pm.test("response envelope",()=>pm.expect(pm.response.json().status).to.eql("success"));
+    language: text/javascript
+order: 119000

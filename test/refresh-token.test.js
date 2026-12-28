@@ -2,6 +2,12 @@ import request from "supertest";
 import jwt from "jsonwebtoken";
 import { web } from "../src/application/web.js";
 
+jest.mock("../src/application/database.js", () => ({
+    db: { orm: { public: { UserOwner: {
+        where: ({ id }) => ({ first: async () => id === "usr_owner_001" ? { id } : null })
+    } } } }
+}));
+
 const originalJwtSecret = process.env.JWT_SECRET;
 
 beforeEach(() => {

@@ -13,6 +13,9 @@ import {
 } from "../validation/auth-validation.js";
 
 const registerOwner = async (request) => {
+    if (request?.full_name !== null && typeof request?.full_name === "object") {
+        throw new ResponseError(400, "Data yang dimasukkan tidak valid", "INVALID_INPUT");
+    }
     const payload = validate(
         registerOwnerSchema,
         request,
@@ -296,6 +299,15 @@ const refreshAccessToken = async (refreshToken) => {
             "Unauthorization: refresh_token tidak valid atau sudah berakhir.",
             "UNAUTHORIZED"
         );
+    }
+
+    const account = decoded.role === "OWNER"
+        ? await db.orm.public.UserOwner.where({ id: decoded.user_id }).first()
+        : decoded.role === "KARYAWAN" && decoded.businesses_id
+            ? await db.orm.public.UserEmployee.where({ id: decoded.user_id, businessId: decoded.businesses_id }).first()
+            : null;
+    if (!account) {
+        throw new ResponseError(401, "Unauthorization: refresh_token tidak valid atau sudah berakhir.", "UNAUTHORIZED");
     }
 
     const accessToken = jwt.sign(

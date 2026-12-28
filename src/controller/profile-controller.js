@@ -1,3 +1,4 @@
+import { successResponse } from "../validation/success-response.js";
 import profileService from "../service/profile-service.js";
 import passwordService from "../service/password-service.js";
 
@@ -22,7 +23,7 @@ const updateCurrentBusinessController = async (req, res, next) => {
 const updatePasswordController = async (req, res, next) => {
     try {
         const result = await passwordService.updatePassword(req.body, req.user);
-        return res.status(200).json({ status: "success", message: result.message });
+        return res.status(200).json(successResponse(result.message));
     } catch (error) {
         return next(error);
     }

@@ -24,7 +24,10 @@ const getEmployees = async (user) => {
         .where({ ownerId, businessId })
         .all();
 
-    const data = (rows ?? []).map((emp) => ({
+    if (rows.length === 0) {
+        throw new ResponseError(404, "Data karyawan tidak ditemukan.", "NOT_FOUND");
+    }
+    const data = rows.map((emp) => ({
         id: emp.id,
         full_name: emp.fullName,
         id_employees: emp.idEmployees,

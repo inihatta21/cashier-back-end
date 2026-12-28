@@ -3,6 +3,7 @@ import Joi from "joi";
 const BUSINESS_CATEGORIES = ["MAKANAN_CAFFE", "FARMASI", "TOKO", "PAKAIAN"];
 
 const registerBusinessSchema = Joi.object({
+    owner_id: Joi.string().trim().min(1).optional(),
     business_name: Joi.string().trim().min(1).required().messages({
         "string.empty": "Nama bisnis wajib diisi.",
         "string.min": "Nama bisnis wajib diisi.",

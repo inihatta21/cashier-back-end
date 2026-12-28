@@ -274,7 +274,10 @@ const getProducts = async (params, query, user) => {
     }
 
     const totalItems = filtered.length;
-    const totalPages = totalItems === 0 ? 0 : Math.ceil(totalItems / limit);
+    if (totalItems === 0) {
+        throw new ResponseError(404, "Data produk tidak ditemukan.", "NOT_FOUND");
+    }
+    const totalPages = Math.ceil(totalItems / limit);
     const start = (page - 1) * limit;
     const paged = filtered.slice(start, start + limit);
 

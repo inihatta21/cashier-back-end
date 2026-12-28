@@ -19,11 +19,15 @@ const getTransactionHistory = async (query, user) => {
     if (error) {
         throw new ResponseError(400, "Format filter transaksi tidak valid.", "INVALID_DATE_RANGE");
     }
-    if (value.date) {
-        const date = new Date(`${value.date}T00:00:00.000Z`);
-        if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value.date) {
+    for (const day of [value.date, value.start_date, value.end_date].filter(Boolean)) {
+        const date = new Date(day);
+        if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== day) {
             throw new ResponseError(400, "Format filter transaksi tidak valid.", "INVALID_DATE_RANGE");
         }
+    }
+
+    if (value.start_date && value.start_date > value.end_date) {
+        throw new ResponseError(400, "Tanggal mulai tidak boleh lebih besar dari tanggal akhir.", "INVALID_DATE_RANGE");
     }
 
     let ownerId = userId;
@@ -39,8 +43,15 @@ const getTransactionHistory = async (query, user) => {
 
     const rows = await db.orm.public.Transaction.where({ businessId, OwnerId: ownerId }).all();
     const filtered = (rows ?? [])
-        .filter((transaction) => !value.date || new Date(transaction.createdAt).toISOString().slice(0, 10) === value.date)
+        .filter(transaction => {
+            const day = new Date(transaction.createdAt).toISOString().slice(0, 10);
+            if (value.date) return day === value.date;
+            return !value.start_date || (day >= value.start_date && day <= value.end_date);
+        })
         .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    if ((value.date || value.start_date) && filtered.length === 0) {
+        throw new ResponseError(404, "Data transaksi tidak ditemukan.", "NOT_FOUND");
+    }
     const totalRevenue = filtered.reduce((sum, transaction) => sum + Number(transaction.totalAmount ?? 0), 0);
     const offset = (value.page - 1) * value.limit;
     const pageRows = filtered.slice(offset, offset + value.limit);

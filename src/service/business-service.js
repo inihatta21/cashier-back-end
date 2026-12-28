@@ -22,6 +22,10 @@ const registerBusiness = async (request, user) => {
         "Lengkapi detail bisnis dan pilih jenis usaha."
     );
 
+    if (payload.owner_id && payload.owner_id !== ownerId) {
+        throw new ResponseError(403, "Identitas owner tidak sesuai sesi.", "FORBIDDEN_ACCESS");
+    }
+
     const existingBusiness = await db.orm.public.Business
         .where({ ownerId })
         .first();

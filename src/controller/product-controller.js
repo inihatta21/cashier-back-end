@@ -1,3 +1,4 @@
+import { successResponse } from "../validation/success-response.js";
 import productService from "../service/product-service.js";
 
 const getProductSchemaController = async (req, res, next) => {
@@ -82,10 +83,7 @@ const updateProductController = async (req, res, next) => {
 const deleteProductController = async (req, res, next) => {
     try {
         await productService.deleteProduct(req.params, req.user);
-        return res.status(200).json({
-            status: "success",
-            message: "Produk berhasil dihapus."
-        });
+        return res.status(200).json(successResponse("Produk berhasil dihapus."));
     } catch (error) {
         return next(error);
     }

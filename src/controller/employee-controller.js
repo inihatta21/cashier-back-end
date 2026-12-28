@@ -1,3 +1,4 @@
+import { successResponse } from "../validation/success-response.js";
 import employeeService from "../service/employee-service.js";
 
 const getEmployeesController = async (req, res, next) => {
@@ -39,7 +40,7 @@ const updateEmployeeController = async (req, res, next) => {
 const deleteEmployeeController = async (req, res, next) => {
     try {
         await employeeService.deleteEmployee(req.params, req.user);
-        return res.status(200).json({ status: "success", message: "Data karyawan berhasil dihapus." });
+        return res.status(200).json(successResponse("Data karyawan berhasil dihapus."));
     } catch (error) {
         return next(error);
     }

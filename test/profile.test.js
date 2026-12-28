@@ -127,6 +127,19 @@ describe("PATCH /v1/businesses/current", () => {
         expect(response.status).toBe(422);
         expect(response.body.code).toBe("VALIDATION_ERROR");
     });
+
+    it("rejects an empty business name without changing the stored business (API-105)", async () => {
+        const first = jest.fn().mockResolvedValue({ id: businessId });
+        const update = jest.fn();
+        jest.spyOn(businessCollection, "where").mockReturnValue({ first, update });
+
+        const response = await authorized("patch", "/v1/businesses/current")
+            .send({ business_name: "", location: "Mataram" });
+
+        expect(response.status).toBe(422);
+        expect(response.body).toMatchObject({ status: "error", code: "VALIDATION_ERROR" });
+        expect(update).not.toHaveBeenCalled();
+    });
 });
 
 describe("PATCH /v1/profile/password", () => {
